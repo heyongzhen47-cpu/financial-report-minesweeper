@@ -13,7 +13,7 @@ import argparse
 import json
 import os
 import sys
-import time
+import math
 
 # Ensure scripts/ directory is on the path for sibling module imports
 _SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -27,12 +27,12 @@ from tushare_collector import TushareClient
 
 def _safe_val(v):
     """Convert pandas/numpy values to JSON-serializable Python types."""
-    if v is None:
-        return None
-    if isinstance(v, float) and (pd.isna(v) or v != v):
+    if pd.isna(v):
         return None
     if hasattr(v, "item"):  # numpy scalar
-        return v.item()
+        v = v.item()
+    if isinstance(v, float) and not math.isfinite(v):
+        return None
     return v
 
 
@@ -69,7 +69,7 @@ def get_stock_info(client: TushareClient, ts_code: str) -> dict:
             "fullname": _safe_val(row.get("fullname", "")),
         }
     except Exception as e:
-        print(f"Warning: stock_basic failed: {e}", file=sys.stderr)
+        print(f"Warning: stock_basic failed: {type(e).__name__}", file=sys.stderr)
         return {"ts_code": ts_code, "name": "", "industry": "", "market": ""}
 
 
@@ -85,7 +85,7 @@ def get_audit_data(client: TushareClient, ts_code: str) -> list[dict]:
         df = df.sort_values("end_date", ascending=False)
         return _df_to_records(df)
     except Exception as e:
-        print(f"Warning: fina_audit failed: {e}", file=sys.stderr)
+        print(f"Warning: fina_audit failed: {type(e).__name__}", file=sys.stderr)
         return []
 
 
@@ -113,7 +113,7 @@ def get_income_data(client: TushareClient, ts_code: str) -> list[dict]:
         df = df[df["end_date"].str.endswith("1231")]
         return _df_to_records(df)
     except Exception as e:
-        print(f"Warning: income failed: {e}", file=sys.stderr)
+        print(f"Warning: income failed: {type(e).__name__}", file=sys.stderr)
         return []
 
 
@@ -144,7 +144,7 @@ def get_balance_data(client: TushareClient, ts_code: str) -> list[dict]:
         df = df[df["end_date"].str.endswith("1231")]
         return _df_to_records(df)
     except Exception as e:
-        print(f"Warning: balancesheet failed: {e}", file=sys.stderr)
+        print(f"Warning: balancesheet failed: {type(e).__name__}", file=sys.stderr)
         return []
 
 
@@ -172,7 +172,7 @@ def get_cashflow_data(client: TushareClient, ts_code: str) -> list[dict]:
         df = df[df["end_date"].str.endswith("1231")]
         return _df_to_records(df)
     except Exception as e:
-        print(f"Warning: cashflow failed: {e}", file=sys.stderr)
+        print(f"Warning: cashflow failed: {type(e).__name__}", file=sys.stderr)
         return []
 
 
@@ -201,7 +201,7 @@ def get_indicator_data(client: TushareClient, ts_code: str) -> list[dict]:
         df = df[df["end_date"].str.endswith("1231")]
         return _df_to_records(df)
     except Exception as e:
-        print(f"Warning: fina_indicator failed: {e}", file=sys.stderr)
+        print(f"Warning: fina_indicator failed: {type(e).__name__}", file=sys.stderr)
         return []
 
 
@@ -219,7 +219,7 @@ def get_holder_data(client: TushareClient, ts_code: str) -> list[dict]:
         cols = ["end_date", "holder_name", "hold_amount", "hold_ratio"]
         return _df_to_records(df, cols)
     except Exception as e:
-        print(f"Warning: top10_holders failed: {e}", file=sys.stderr)
+        print(f"Warning: top10_holders failed: {type(e).__name__}", file=sys.stderr)
         return []
 
 
@@ -244,7 +244,7 @@ def get_peer_data(client: TushareClient, ts_code: str,
 
         peers = all_stocks[all_stocks["industry"] == industry]
         # Exclude self and limit to 20 peers
-        peers = peers[peers["ts_code"] != ts_code].head(20)
+        peers = peers[peers["ts_code"] != ts_code].sort_values("ts_code").drop_duplicates("ts_code").head(20)
 
         if peers.empty:
             return {"industry": industry, "peers": []}
@@ -284,7 +284,7 @@ def get_peer_data(client: TushareClient, ts_code: str,
         return {"industry": industry, "peers": peer_data}
 
     except Exception as e:
-        print(f"Warning: peer data failed: {e}", file=sys.stderr)
+        print(f"Warning: peer data failed: {type(e).__name__}", file=sys.stderr)
         return {"industry": industry, "peers": []}
 
 
@@ -372,15 +372,17 @@ def main():
         help="Number of years of historical data (default: 10)"
     )
     args = parser.parse_args()
+    if args.years < 1:
+        parser.error("--years must be positive")
 
     try:
         data = collect_minesweeper_data(args.stock_code, args.years)
         # Output JSON to stdout
         print(json.dumps(data, ensure_ascii=False, indent=2))
     except Exception as e:
-        error_result = {"error": str(e)}
+        error_result = {"error": type(e).__name__}
         print(json.dumps(error_result, ensure_ascii=False), file=sys.stdout)
-        print(f"Error: {e}", file=sys.stderr)
+        print(f"Error: {type(e).__name__}. Check the stock code and local Tushare configuration.", file=sys.stderr)
         sys.exit(1)
 
 

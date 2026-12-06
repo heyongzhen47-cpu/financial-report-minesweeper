@@ -31,3 +31,6 @@ CLAUDE.md
 .vscode/
 *.swp
 *.swo
+
+# Local Python environment
+.venv/

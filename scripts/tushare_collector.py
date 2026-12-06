@@ -71,9 +71,8 @@ class TushareClient(
     BASIC_CACHE_TTL = 7 * 86400  # 7 days in seconds
 
     def __init__(self, token: str):
-        ts.set_token(token)
-        self.pro = ts.pro_api(timeout=30)
         self.token = token
+        self.pro = ts.pro_api(token=self.token, timeout=30)
         self._store = {}  # {key: pd.DataFrame} for derived metrics computation
         self._yf_available = _yf_available
         self._cache_dir = os.path.join("output", ".collector_cache")
@@ -122,17 +121,17 @@ class TushareClient(
                         "RemoteDisconnected" in str(e)
                     if is_conn_err:
                         print(f"[retry {attempt}/{self.MAX_RETRIES}] {effective_name}: connection error, re-creating API client...", file=sys.stderr)
-                        self.pro = ts.pro_api(timeout=30)
+                        self.pro = ts.pro_api(token=self.token, timeout=30)
                         # Re-apply broker hacks after re-creating client
                         api_url = get_api_url()
                         if api_url:
                             self.pro._DataApi__token = self.token
                             self.pro._DataApi__http_url = api_url
                     else:
-                        print(f"[retry {attempt}/{self.MAX_RETRIES}] {effective_name}: {e}", file=sys.stderr)
+                        print(f"[retry {attempt}/{self.MAX_RETRIES}] {effective_name}: {type(e).__name__}", file=sys.stderr)
                     time.sleep(self.RETRY_DELAY * attempt)
         raise RuntimeError(
-            f"Tushare API '{effective_name}' failed after {self.MAX_RETRIES} retries: {last_err}"
+            f"Tushare API '{effective_name}' failed after {self.MAX_RETRIES} retries: {type(last_err).__name__}"
         )
 
     def _cached_basic_call(self, api_name: str, **kwargs) -> pd.DataFrame:

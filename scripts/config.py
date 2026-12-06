@@ -38,11 +38,11 @@ def get_token() -> str:
     """
     _load_env_file()
     token = os.environ.get("TUSHARE_TOKEN", "")
-    if not token:
+    if not token.strip() or token.strip() == "your_token_here":
         raise RuntimeError(
             "TUSHARE_TOKEN is not set.\n"
-            "Option 1: Copy .env.sample to .env and fill in your token\n"
-            "Option 2: export TUSHARE_TOKEN='your_token_here'\n"
+            "Option 1: Copy .env.example to .env and fill in your token\n"
+            "Option 2: set TUSHARE_TOKEN in your shell environment\n"
             "Get a token at: https://tushare.pro/register"
         )
     return token

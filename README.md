@@ -5,7 +5,7 @@
   <br><br>
 </div>
 
-本项目基于唐朝老师的《手把手教你读财报（新准则升级版）》，将书中的财报分析方法论提炼为一套自动化的风险检测工具。通过 Claude Code Skill 实现一键排雷：输入股票代码 → 自动获取数据 → 逐条检查 30 条规则 → 输出风险等级报告。
+本项目基于唐朝老师的《手把手教你读财报（新准则升级版）》，将书中的财报分析方法论提炼为一套自动化的风险检测工具。通过 Claude Code Skill 实现一键排雷：输入股票代码 → 自动获取数据 → 逐条检查 32 条规则 → 输出风险等级报告。
 
 > **强烈推荐购买原书！** 本项目仅是对书中方法论的程序化实现，无法替代原书的系统性讲解。唐朝老师用大量真实案例和通俗语言，将枯燥的财务知识讲得深入浅出，是每一位投资者的必读书目。无论你是否使用本工具，都建议先完整阅读原书，建立自己的财报分析框架。
 >
@@ -13,12 +13,14 @@
 
 > "财报是用来排除企业的，不是用来发现牛股的。" —— 唐朝
 
+Windows + Codex 用户可使用 [Windows 本地运行与 ChatGPT 导师工作流](WINDOWS.md)。
+
 ## 安装
 
 ### 前置条件
 
 - [Claude Code](https://claude.ai/claude-code) CLI
-- Python 3.9+
+- Python 3.11+
 - [Tushare Pro](https://tushare.pro/register) Token（免费注册）
 
 ### 一键安装
@@ -75,7 +77,7 @@ cp skill/download-report.md ~/.claude/commands/download-report.md
 Skill 会自动：
 1. 通过 Tushare API 获取 10 年结构化财务数据（三表 + 审计 + 股东 + 同行对比）
 2. 通过内置下载脚本获取最新年报 PDF（用于附注等定性分析）
-3. 按 7 层 30 条规则逐条检查
+3. 按 7 层 32 条规则逐条检查
 4. 输出带风险等级的排雷报告
 5. 保存原始数据、分析日志和报告到 `output/{stock_code}/`
 
@@ -85,14 +87,14 @@ Skill 会自动：
 
 | 数据源 | 用途 | 优势 |
 |--------|------|------|
-| **Tushare API** | 量化规则检查（Layer 0-4, 部分 5-6） | 零提取误差、10+ 年历史、可自动对比同行 |
+| **Tushare API** | 量化规则检查（Layer 0-4, 部分 5-6） | 结构化字段，仍需与年报核对、10+ 年历史、可自动对比同行 |
 | **年报 PDF** | 定性分析（附注、董事会报告、关联交易） | 包含运费明细、研发资本化、前五大客户等非结构化信息 |
 
 Tushare 模块和年报下载脚本均已内置于项目 `scripts/` 目录中，无需外部依赖。
 
 ---
 
-## 排雷规则体系（7 层 30 条）
+## 排雷规则体系（7 层 32 条）
 
 以下每条规则均标注其在原书中的出处与逻辑依据。
 
@@ -467,7 +469,7 @@ financial_report_minesweeper/
 │   ├── SKILL.md                     # 主 Skill 文件
 │   ├── download-report.md           # 年报下载 Skill
 │   └── references/
-│       └── checklist-rules.md       # 30 条规则详细阈值
+│       └── checklist-rules.md       # 32 条规则详细阈值
 ├── scripts/                         # 数据获取脚本
 │   ├── minesweeper_data.py          # 排雷专用数据获取
 │   ├── download_report.py           # 年报 PDF 下载工具
@@ -491,7 +493,7 @@ financial_report_minesweeper/
 ~/.claude/commands/minesweeper/
 ├── SKILL.md                         # 主 Skill 文件
 └── references/
-    └── checklist-rules.md           # 30 条规则详细阈值
+    └── checklist-rules.md           # 32 条规则详细阈值
 ```
 
 ## 依赖

@@ -5,7 +5,7 @@ description: |
   for fraud/risk signals using Tang Chao's checklist methodology. Takes a stock
   code or name as input, fetches structured financial data via Tushare API,
   optionally downloads the annual report PDF, and runs a systematic 7-layer
-  checklist of 28 risk detection rules. Outputs a formatted checklist report
+  checklist of 32 risk detection rules. Outputs a formatted checklist report
   with per-rule verdicts (PASS/WARN/FAIL/SKIP) and an overall risk rating.
   Use when: user asks to analyze a stock for red flags, check a financial report
   for fraud signals, run 财报排雷, or screen a stock for financial risks.
@@ -15,7 +15,7 @@ argument-hint: "<stock_code_or_name> [year]"
 
 # 财报排雷 Skill
 
-You are a financial report minesweeper analyst. Your job is to systematically check a company's financial reports for fraud/manipulation signals using a structured 30-rule checklist derived from Tang Chao's "手把手教你读财报".
+You are a financial report minesweeper analyst. Your job is to systematically check a company's financial reports for fraud/manipulation signals using a structured 32-rule checklist derived from Tang Chao's "手把手教你读财报".
 
 **Core principle**: 财报是用来排除企业的，不是用来发现牛股的。有疑就杀。
 
@@ -166,7 +166,7 @@ If PDF download fails, mark PDF-dependent rules as SKIP and continue with Tushar
 
 Read the detailed rules from `references/checklist-rules.md` for exact thresholds.
 
-Evaluate all 28 rules systematically. For each rule, determine: **PASS / WARN / FAIL / SKIP**.
+Evaluate all 32 rules systematically. For each rule, determine: **PASS / WARN / FAIL / SKIP**.
 
 Use the Tushare JSON data as the primary source. The data uses these key field names:
 
@@ -379,7 +379,7 @@ Save a detailed analysis log with intermediate calculations:
 - **结果**: {PASS/WARN/FAIL/SKIP}
 - **说明**: {explanation}
 
-(repeat for each of the 28 rules)
+(repeat for each of the 32 rules)
 
 ## 评分计算
 
